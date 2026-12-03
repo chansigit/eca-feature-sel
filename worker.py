@@ -61,6 +61,13 @@ def _column(f, name, n_vars):
     return _decode(arr) if arr.dtype.kind in "SO" else arr  # h5py hands back bytes
 
 
+def symbols(f, n_vars):
+    """The gene symbol of each var row: the column eca-pp wrote up to 0.5, else the var index, where eca-pp 0.6
+    keeps the harmonized symbol as the gene's name and no longer in a column."""
+    sym = _column(f, "gene_symbol_harmonized", n_vars)
+    return sym if sym is not None else _column(f, _attr(f["var"], "_index", "_index"), n_vars)
+
+
 def harmonized_map(f, n_vars):
     """(keep mask over var rows, group code per kept row, unique gene ids)."""
     raw = _column(f, "gene_id_harmonized", n_vars)
@@ -198,7 +205,7 @@ def compute(cfg, h5ad, species, key, out):
                 "n": int(hvg_up.sum()),
                 "flavor": flavor.decode() if isinstance(flavor, bytes) else str(flavor),
                 "batch_aware": "highly_variable_nbatches" in f["var"]}
-        sym = _column(f, "gene_symbol_harmonized", n_vars)
+        sym = symbols(f, n_vars)
         symbol = (_best_str(codes, sym[keep], len(ids)) if sym is not None else ids)
 
     meta.update(method=method, n_store=n_store, groups=["dataset"] + lin_names,

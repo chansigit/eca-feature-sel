@@ -141,6 +141,7 @@ def test_worker_reads_upstream_hvg():
         meta = json.load(open(os.path.splitext(out)[0] + ".meta.json"))
         assert list(got.index) == ["ENSG1", "ENSG2"]
         assert list(got["hvg_upstream"]) == [False, True]
+        assert list(got["symbol"]) == ["g0", "g1"]   # no var.gene_symbol_harmonized (eca-pp 0.6): the var index
         assert list(got["n_detected"]) == [2, 4] and list(got["sum_counts"]) == [7.0, 12.0]
         assert (got["rank"] == 0).all() and got["score"].isna().all()   # nothing computed
         assert meta["n_duplicate_harmonized_ids"] == 1

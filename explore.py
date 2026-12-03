@@ -28,7 +28,7 @@ def measure(h5ad, rule):
         enc = worker._attr(g, "encoding-type", "array")
         n_obs, n_vars = (int(x) for x in (g.attrs["shape"] if "shape" in g.attrs else g.shape))
         keep, codes, ids = worker.harmonized_map(f, n_vars)
-        sym = worker._column(f, "gene_symbol_harmonized", n_vars)
+        sym = worker.symbols(f, n_vars)
         sym = np.array([str(s) if s is not None else "" for s in sym]) if sym is not None else ids
         src = hvg.Reader(g, enc, n_obs, n_vars)
         depth = hvg.cell_depth(src)
